@@ -19,11 +19,43 @@ Instead of asking a model for one opaque score ("rate this 1–5"), BINEVAL:
 
 This makes a mediocre score *debuggable*: you see exactly which checks failed and why.
 
+## Quickstart (60 seconds)
+
+Prerequisites: **Python 3.11+**, [`uv`](https://docs.astral.sh/uv/), and an API key for any
+**OpenAI-compatible** endpoint (a local LiteLLM gateway, DeepSeek, Z.ai, OpenAI, …).
+
+```bash
+uv sync                       # install
+export DEEPSEEK_API_KEY=...    # or configure another provider (see below)
+
+# Score an explanation against a task prompt, with per-question diagnostics:
+bineval eval \
+  --input  examples/article.txt \
+  --output examples/summary.txt \
+  --task   examples/summarize_task.txt \
+  --scale 1 5 --provider deepseek --model deepseek-chat
+```
+
+Example output (real run):
+
+```
+Overall score: 0.889  (rescaled: 4.56)
+  clarity: 1.000 (3 q)
+  structure: 0.500 (2 q)
+  examples: 1.000 (1 q)
+  ...
+Failing checks (1):
+  - (structure) If no topic is provided, does the output ask first? -> The output starts
+    explaining without first asking what the user wants explained.
+```
+
+You see the number *and* exactly which check failed and why.
+
 ## Install
 
 ```bash
 uv sync --extra dev      # add --extra anthropic for the optional Anthropic provider
-uv run pytest            # fast suite (LLM calls are faked; deterministic)
+uv run pytest            # fast suite (LLM calls are faked; deterministic, no key needed)
 ```
 
 ## Configure a provider
