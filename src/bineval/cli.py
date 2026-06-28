@@ -4,6 +4,7 @@ Commands:
   gen-questions  decompose a task prompt into binary questions (3.1)
   eval           score an output against questions (3.2)
   optimize       self-improve a generation prompt using evaluator feedback (3.4)
+  skill-improve  self-improve a SKILL.md body against a small eval set (3.4)
 
 Provider configuration (shared options, or via env):
   --provider one of: litellm-gateway | deepseek | zai | anthropic | (omit for generic)
@@ -28,6 +29,7 @@ from .optimize import (
 )
 from .providers.factory import build_provider
 from .questions import QuestionGenerator
+from .skills import assemble_skill_md, parse_skill_md, skill_metadata
 
 app = typer.Typer(add_completion=False, help="Interpretable LLM evaluation via binary questions.")
 
@@ -64,6 +66,27 @@ def _load_inputs(path: Path) -> list[str]:
         else:
             inputs.append(line)
     return inputs
+
+
+def _build_optimizer(prov, questions: list[Question], max_iters: int) -> SelfPromptOptimizer:
+    return SelfPromptOptimizer(
+        generator=Generator(prov),
+        evaluator=BinaryEvaluator(prov),
+        note_taker=LessonExtractor(prov),
+        updater=PromptUpdater(prov),
+        questions=questions,
+        max_iters=max_iters,
+    )
+
+
+def _skill_purpose(meta: dict, body: str) -> str:
+    name = meta.get("name", "this skill")
+    desc = meta.get("description", "")
+    return (
+        f"Evaluate whether an output correctly follows the instructions of the skill '{name}'.\n"
+        f"Skill purpose: {desc}\n\n"
+        f"Skill instructions:\n{body}"
+    )
 
 
 @app.command("gen-questions")
@@ -138,14 +161,7 @@ def optimize_cmd(
 ) -> None:
     prov = _provider(provider, model, base_url, api_key)
     questions = QuestionGenerator(prov).generate(task.read_text(), _parse_dimensions(dimensions))
-    optimizer = SelfPromptOptimizer(
-        generator=Generator(prov),
-        evaluator=BinaryEvaluator(prov),
-        note_taker=LessonExtractor(prov),
-        updater=PromptUpdater(prov),
-        questions=questions,
-        max_iters=max_iters,
-    )
+    optimizer = _build_optimizer(prov, questions, max_iters)
     result = optimizer.optimize(gen_prompt.read_text(), _load_inputs(inputs))
 
     typer.echo(f"Stopped: {result.stopped_reason}")
@@ -156,6 +172,43 @@ def optimize_cmd(
         typer.echo(f"Wrote improved prompt to {out}")
     else:
         typer.echo("\n--- Improved prompt ---\n" + result.final_prompt)
+
+
+@app.command("skill-improve")
+def skill_improve(
+    skill: Path = typer.Option(..., "--skill", exists=True, help="Path to a SKILL.md file"),
+    inputs: Path = typer.Option(..., "--inputs", exists=True, help="Eval scenarios (one per line / .jsonl)"),
+    checks: Optional[Path] = typer.Option(None, "--checks", help="Binary checks JSON; else auto-generated"),
+    purpose: Optional[str] = typer.Option(None, "--purpose", help="Override the skill purpose used to generate checks"),
+    dimensions: Optional[str] = typer.Option(None, "--dimensions"),
+    max_iters: int = typer.Option(2, "--max-iters", help="Keep low: gains concentrate in iters 1-2"),
+    out: Optional[Path] = typer.Option(None, "--out", help="Where to write the improved skill (never overwrites the original)"),
+    provider: Optional[str] = typer.Option(None, "--provider"),
+    model: Optional[str] = typer.Option(None, "--model"),
+    base_url: Optional[str] = typer.Option(None, "--base-url"),
+    api_key: Optional[str] = typer.Option(None, "--api-key"),
+) -> None:
+    prov = _provider(provider, model, base_url, api_key)
+    frontmatter, body = parse_skill_md(skill.read_text())
+
+    # Checks are generated ONCE and frozen across iterations (avoids optimizing a moving target).
+    if checks:
+        questions = [Question(**d) for d in json.loads(checks.read_text())]
+    else:
+        task = purpose or _skill_purpose(skill_metadata(frontmatter), body)
+        questions = QuestionGenerator(prov).generate(task, _parse_dimensions(dimensions))
+
+    optimizer = _build_optimizer(prov, questions, max_iters)
+    result = optimizer.optimize(body, _load_inputs(inputs))
+
+    improved = assemble_skill_md(frontmatter, result.final_prompt)
+    out = out or skill.with_name(f"{skill.stem}.improved{skill.suffix}")
+    out.write_text(improved)
+
+    typer.echo(f"Stopped: {result.stopped_reason}  ({len(questions)} checks)")
+    for step in result.steps:
+        typer.echo(f"  iter {step.iteration}: {step.num_failures} failing checks, body {len(step.prompt)} chars")
+    typer.echo(f"Wrote improved skill to {out} (original left untouched)")
 
 
 if __name__ == "__main__":  # pragma: no cover
