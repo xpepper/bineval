@@ -14,7 +14,9 @@ Two things fell out of it, both straight from the paper:
    through — live-reproducing the paper's Figure 4 finding that decomposition catches
    what holistic scoring misses.
 
-All commands below were run with `--provider deepseek --model deepseek-chat`.
+All commands below were run with `--provider deepseek --model deepseek-chat`. The input files
+they reference (`task.txt`, `output.txt`, `source.txt`, `q.json`, `q_accuracy.json`) live in
+[`examples/paper-explanation/`](examples/paper-explanation/) — `cd` there to reproduce.
 
 ## The prompt
 

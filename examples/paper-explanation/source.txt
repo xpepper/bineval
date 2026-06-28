@@ -1,0 +1,28 @@
+SOURCE FACTS — paper "Ask, Don't Judge: Binary Questions for Interpretable LLM
+Evaluation and Self-Improvement" (Cho et al., arXiv:2606.27226). The reader asked for
+an explanation of this paper. Use these facts to judge factual accuracy of the explanation.
+
+- Problem: holistic LLM-as-judge scores are opaque/hard to debug; lexical metrics (ROUGE,
+  BLEU) miss meaning; human eval is slow/expensive.
+- BINEVAL decomposes evaluation criteria into atomic yes/no (binary) questions, answers each
+  independently with an explanation, and aggregates verdicts into per-dimension and overall
+  scores. Score is the fraction of questions answered "yes"; can be affine-rescaled to e.g. 1-5.
+- Three components: (1) a meta-prompt generates fine-grained binary questions via a two-step
+  decomposition (summarize task into requirements, then turn requirements into questions);
+  (2) an evaluator answers each question independently; (3) a two-phase iterative optimization
+  loop improves both evaluator prompts and generation prompts using question-level feedback.
+- Evaluated on SummEval, Topical-Chat, QAGS (evaluation quality) and IFBench (generation prompt
+  optimization). Matches or outperforms UniEval and G-Eval; especially strong on factual
+  consistency (QAGS). Models used: gpt-oss-120b and Claude Sonnet 4; temperature 0.
+- Figure 4 worked example: a summary of a U.S.–Russia military jet intercept contains subtle
+  factual errors (misattributes what the Pentagon said, a fabricated dailycaller URL, and
+  conflates the two parties' accounts). G-Eval and UniEval score it 5.0 (perfect) for
+  consistency. BINEVAL decomposes consistency into SEVEN binary questions and CATCHES 4 OF THE
+  7 ERRORS; the summary answers 3 of the 7 questions "yes", giving 3/7 ≈ 0.43, which rescales
+  to 1.57 on the 1–5 scale — close to the human rating of 2.0.
+- Three reasons decomposition helps: complexity reduction, variance reduction via aggregating
+  weakly-correlated binary checks (~1/N), and better coverage of failure modes.
+- Limitations: relevance is inherently holistic, so strict decomposition can make the evaluator
+  too harsh and HURT correlation with humans. Computational constraints (counting, exact ratios)
+  are correctly diagnosed but not fixable by prompt updates, since the base model lacks the
+  ability; accumulating such lessons causes "prompt bloat" that degrades performance.

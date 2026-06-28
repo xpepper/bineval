@@ -19,6 +19,10 @@ Instead of asking a model for one opaque score ("rate this 1–5"), BINEVAL:
 
 This makes a mediocre score *debuggable*: you see exactly which checks failed and why.
 
+> 📄 **See [EXAMPLE.md](EXAMPLE.md)** for a full worked run — bineval evaluating an LLM's
+> explanation of its own paper, including a case where decomposing one check caught an error a
+> holistic check missed.
+
 ## Quickstart (60 seconds)
 
 Prerequisites: **Python 3.11+**, [`uv`](https://docs.astral.sh/uv/), and an API key for any

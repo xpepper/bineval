@@ -1,0 +1,6 @@
+[
+  {"id": "a1", "text": "Does the explanation correctly state that the 1.57 score comes from the summary answering 3 of the 7 binary questions 'yes'?", "dimension": "accuracy", "violation_example": "Says the 1.57 follows from 'catching 4 of 7 errors' without mentioning the 3/7 yes-answers."},
+  {"id": "a2", "text": "Are all numerical claims (counts of errors, questions, and the score) stated consistently with the source, without conflating different numbers?", "dimension": "accuracy", "violation_example": "Conflates '4 of 7 errors caught' with the score so it reads as if 4/7 produced 1.57."},
+  {"id": "a3", "text": "Is the claim that the example summary contains three distinct factual errors consistent with the source?", "dimension": "accuracy", "violation_example": "States a different number of errors than the source."},
+  {"id": "a4", "text": "Does the explanation correctly describe the three specific error types (misattribution to the Pentagon, a fabricated URL, conflating two parties' accounts)?", "dimension": "accuracy", "violation_example": "Names error types not in the source or omits them."}
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "q1",
+    "text": "Is the language used in the explanation clear and easy to understand?",
+    "dimension": "clarity",
+    "violation_example": "The explanation uses jargon or complex terms without definition, e.g., 'The concept of quantum entanglement involves non-local correlations between particles.'"
+  },
+  {
+    "id": "q2",
+    "text": "Are complex ideas broken down into smaller, understandable parts?",
+    "dimension": "clarity",
+    "violation_example": "The explanation presents a complex idea as a single dense paragraph without breaking it into steps or components."
+  },
+  {
+    "id": "q3",
+    "text": "Is the explanation logically structured, progressing from basic to advanced concepts?",
+    "dimension": "structure",
+    "violation_example": "The explanation jumps directly to advanced topics without first covering foundational concepts."
+  },
+  {
+    "id": "q4",
+    "text": "Are relevant examples provided to illustrate the concepts?",
+    "dimension": "examples",
+    "violation_example": "The explanation describes an abstract idea without any concrete example, e.g., 'Gravity is a force' with no illustration."
+  },
+  {
+    "id": "q5",
+    "text": "Are familiar metaphors, analogies, or other techniques used to make the explanation engaging?",
+    "dimension": "engagement",
+    "violation_example": "The explanation is purely factual and dry, with no metaphors or analogies, e.g., 'Photosynthesis converts light energy into chemical energy.'"
+  },
+  {
+    "id": "q6",
+    "text": "Is the explanation relatively concise, avoiding unnecessary detail?",
+    "dimension": "conciseness",
+    "violation_example": "The explanation includes lengthy tangents or redundant information, e.g., spending several paragraphs on a minor historical note."
+  },
+  {
+    "id": "q7",
+    "text": "Does the explanation assume an appropriate level of familiarity with the audience's knowledge?",
+    "dimension": "clarity",
+    "violation_example": "The explanation uses advanced terms without explanation, assuming the audience already knows them, e.g., 'The derivative of the function is...' without defining derivative."
+  },
+  {
+    "id": "q8",
+    "text": "If no topic is provided, does the output ask what the user would like explained?",
+    "dimension": "structure",
+    "violation_example": "The output starts explaining a random topic without asking for the user's preference, e.g., 'Let me explain quantum mechanics.'"
+  },
+  {
+    "id": "q9",
+    "text": "Is all information presented factually accurate?",
+    "dimension": "accuracy",
+    "violation_example": "The explanation contains a factual error, e.g., stating that the Earth is flat."
+  }
+]
