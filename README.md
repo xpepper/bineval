@@ -132,9 +132,43 @@ out = optimizer.optimize(initial_prompt="Summarize the text.", inputs=[doc1, doc
 print(out.final_prompt)
 ```
 
+## Improve an agent skill (`skill-improve`)
+
+A `SKILL.md` body is just a generation prompt, so the §3.4 loop can improve it. Give it the
+skill, a few representative scenarios, and (optionally) explicit checks:
+
+```bash
+bineval skill-improve --skill path/to/SKILL.md --inputs scenarios.jsonl \
+        --checks checks.json --max-iters 2 --out SKILL.improved.md \
+        --provider deepseek --model deepseek-chat
+```
+
+It generates an output per scenario, scores it against the (frozen) checks, turns failures into
+lessons, rewrites the skill **body**, and repeats. Example real run where a check required an
+`[AI]` subject prefix the model wasn't following:
+
+```
+Stopped: no_failures  (5 checks)
+  iter 0: 2 failing checks, body 58 chars
+  iter 1: 0 failing checks, body 198 chars
+Wrote improved skill to SKILL.improved.md (original left untouched)
+```
+
+Notes / guardrails:
+- **Frontmatter (`name`, `description`) is preserved verbatim** — only the body is optimized,
+  so skill *triggering* is untouched.
+- **Checks are generated once and frozen** (from `--checks`, or auto-generated from the skill's
+  purpose) so you don't optimize against a moving target.
+- **`--max-iters` defaults to 2** — the paper found gains concentrate in the first 1–2
+  iterations; more tends to cause prompt bloat (watch the printed body size).
+- The original file is **never overwritten**; output goes to `--out` (default `*.improved.md`).
+- v1 limitation: outputs come from a plain LLM completion, so this improves instruction/text
+  skills well but does not exercise tool-using skills' actual tool calls.
+
 ## Scope
 
-Implemented: §3.1 question generation, §3.2 evaluation & scoring, §3.4 self prompt update.
+Implemented: §3.1 question generation, §3.2 evaluation & scoring, §3.4 self prompt update
+(for generation prompts and for `SKILL.md` bodies via `skill-improve`).
 Out of scope (by design): §3.3 cross-model prompt update. Possible future work: a benchmark
 harness (SummEval/QAGS/…) with Spearman/Kendall/Pearson correlations, and LLM-call caching.
 
